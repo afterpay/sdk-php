@@ -426,9 +426,8 @@ class ConsumerSimulator
                 throw new \Exception("startConsumerCheckout response did not contain expected traceId. Actual properties: " . implode(', ', array_keys(get_object_vars($responseObj->responseParsedBody))));
             }
             $this->traceId = $responseObj->responseParsedBody->traceId;
-            if (is_object($responseObj->responseParsedBody->preferredCard)) {
-                $this->preferredCardToken = $responseObj->responseParsedBody->preferredCard->token;
-            }
+            # Don't reuse the account's saved card: it can expire and decline every purchase.
+            # Leaving preferredCardToken null makes setupPurchase add a fresh test card.
 
             if ($responseObj->responseHttpStatusCode == 200) {
                 return;
@@ -458,7 +457,7 @@ class ConsumerSimulator
             $data['token'] = $this->preferredCardToken;
         } else {
             $data['cardHolderName'] = 'TEST TEST';
-            $data['cardNumber'] = '4000000000009979';
+            $data['cardNumber'] = '4000000000009979'; // sadscan:disable sq.pii.cc.visa
             $data['cardExpiryMonth'] = '01';
             $data['cardExpiryYear'] = date('y', strtotime('next year'));
             $countryCode = HTTP::getCountryCode();
