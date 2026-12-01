@@ -51,7 +51,7 @@ jobs:
     name: ${{ matrix.country-code }} Sandbox
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v2.8.0
 
       - uses: ./.github/actions/test-integration
         with:
@@ -72,7 +72,7 @@ jobs:
     name: ${{ matrix.country-code }} Sandbox
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v2.8.0
 
       - uses: ./.github/actions/test-integration
         with:
@@ -93,7 +93,7 @@ jobs:
     name: ${{ matrix.country-code }} Sandbox
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v2.8.0
 
       - uses: ./.github/actions/test-integration
         with:
@@ -115,7 +115,7 @@ jobs:
     name: CBT - ${{ matrix.consumer-country-code }} consumer, ${{ matrix.merchant-country-code }} merchant
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v2.8.0
 
       - uses: ./.github/actions/test-cbt
         with:
@@ -138,7 +138,7 @@ jobs:
     name: CBT - ${{ matrix.consumer-country-code }} consumer, ${{ matrix.merchant-country-code }} merchant
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v2.8.0
 
       - uses: ./.github/actions/test-cbt
         with:
@@ -161,7 +161,7 @@ jobs:
     name: CBT - ${{ matrix.consumer-country-code }} consumer, ${{ matrix.merchant-country-code }} merchant
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v2.8.0
 
       - uses: ./.github/actions/test-cbt
         with:
@@ -184,7 +184,7 @@ jobs:
     name: CBT - ${{ matrix.consumer-country-code }} consumer, ${{ matrix.merchant-country-code }} merchant
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v2.8.0
 
       - uses: ./.github/actions/test-cbt
         with:
@@ -207,7 +207,7 @@ jobs:
     name: CBT - ${{ matrix.consumer-country-code }} consumer, ${{ matrix.merchant-country-code }} merchant
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v2.8.0
 
       - uses: ./.github/actions/test-cbt
         with:

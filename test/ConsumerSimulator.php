@@ -183,7 +183,10 @@ class ConsumerSimulator
 
             for ($i = 0; $i < count($cookies); $i++) {
                 $cookie_parts = explode(';', $cookies[$i]);
-                $this->storedCookies[] = $cookie_parts[0];
+                # Key by name so a re-issued cookie (e.g. pl_status after login) replaces the old value;
+                # the server reads the first duplicate, which would be the pre-login session.
+                $cookie_name = trim(explode('=', $cookie_parts[0], 2)[0]);
+                $this->storedCookies[$cookie_name] = $cookie_parts[0];
             }
         }
 
@@ -423,9 +426,8 @@ class ConsumerSimulator
                 throw new \Exception("startConsumerCheckout response did not contain expected traceId. Actual properties: " . implode(', ', array_keys(get_object_vars($responseObj->responseParsedBody))));
             }
             $this->traceId = $responseObj->responseParsedBody->traceId;
-            if (is_object($responseObj->responseParsedBody->preferredCard)) {
-                $this->preferredCardToken = $responseObj->responseParsedBody->preferredCard->token;
-            }
+            # Don't reuse the account's saved card: it can expire and decline every purchase.
+            # Leaving preferredCardToken null makes setupPurchase add a fresh test card.
 
             if ($responseObj->responseHttpStatusCode == 200) {
                 return;
@@ -455,7 +457,7 @@ class ConsumerSimulator
             $data['token'] = $this->preferredCardToken;
         } else {
             $data['cardHolderName'] = 'TEST TEST';
-            $data['cardNumber'] = '4000000000009979';
+            $data['cardNumber'] = '4000000000009979'; // sadscan:disable sq.pii.cc.visa
             $data['cardExpiryMonth'] = '01';
             $data['cardExpiryYear'] = date('y', strtotime('next year'));
             $countryCode = HTTP::getCountryCode();

@@ -89,7 +89,7 @@ jobs:
         options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v2.8.0
 
       - name: Validate composer.json and composer.lock
         run: composer validate
@@ -97,7 +97,7 @@ jobs:
       # Install multiple versions of PHP, each in its own independent build.
       # See https://github.com/marketplace/actions/setup-php-action
       - name: Install PHP ${{ matrix.php }}
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@2.40.0
         with:
           php-version: ${{ matrix.php }}
           extensions: curl, mysqli
