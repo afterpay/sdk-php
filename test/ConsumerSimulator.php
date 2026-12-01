@@ -183,7 +183,10 @@ class ConsumerSimulator
 
             for ($i = 0; $i < count($cookies); $i++) {
                 $cookie_parts = explode(';', $cookies[$i]);
-                $this->storedCookies[] = $cookie_parts[0];
+                # Key by name so a re-issued cookie (e.g. pl_status after login) replaces the old value;
+                # the server reads the first duplicate, which would be the pre-login session.
+                $cookie_name = trim(explode('=', $cookie_parts[0], 2)[0]);
+                $this->storedCookies[$cookie_name] = $cookie_parts[0];
             }
         }
 
