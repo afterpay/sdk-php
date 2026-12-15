@@ -75,6 +75,9 @@ Each release is verified in the following test environments:
 | 8.0 | 8.0   | 9       |
 | 8.1 | 8.0   | 9       |
 | 8.2 | 8.0   | 9       |
+| 8.3 | 8.0   | 9       |
+| 8.4 | 8.0   | 9       |
+| 8.5 | 8.0   | 9       |
 
 However, it is always recommended to also test all software in your own unique environment prior
 to deploying to production.
@@ -88,6 +91,10 @@ phpunit --colors=always ./vendor/afterpay-global/afterpay-sdk-php/test/unit
 ```
 
 ### Service Tests
+
+> **Deprecated:** MySQL persistent storage (the `db.*` configuration) is deprecated since 1.8.1 and will be removed
+> in 2.0, along with these tests. Use callback persistence (the `callback.*` configuration) instead; see
+> [the Get Configuration sample](sample/HTTPRequestGetConfigurationWithPersistence.php).
 
 These tests assume you have configured a persistent storage provider in your `.env.php` configuration file.
 For example, if you provide credentials for a MySQL database, the SDK will verify that it can connect to

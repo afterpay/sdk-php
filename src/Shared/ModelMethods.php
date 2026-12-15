@@ -58,19 +58,18 @@ trait ModelMethods
         $values = count($value);
         $property = &$this->data[ $propertyName ];
 
-        if ($values == 1) {
+        if ($values == 0) {
+            # A setter called without arguments is treated as setting null.
+            $value = null;
+        } elseif ($values == 1) {
             $value = $value[ 0 ];
-            $actualType = gettype($value);
-        } elseif ($values > 1) {
-            if (array_key_exists('type', $property)) {
-                $expectedType = $property[ 'type' ];
-
-                if (class_exists($expectedType)) {
-                    $value = new $expectedType(... $value);
-                    $actualType = gettype($value);
-                }
-            }
+        } elseif (array_key_exists('type', $property) && class_exists($property[ 'type' ])) {
+            $expectedType = $property[ 'type' ];
+            $value = new $expectedType(... $value);
         }
+
+        # Multiple arguments for a non-model property remain an array, and will fail type validation below.
+        $actualType = gettype($value);
 
         if ($actualType == 'object') {
             $actualType = get_class($value);

@@ -95,6 +95,20 @@ object\(stdClass\)#[0-9]+ \(4\) \{
  * SDK will automatically call the API to request fresh data if the age threshold of stored data
  * has been exceeded.
  *
+ * Recommended: callback persistence. Your application stores the values using its own storage
+ * (e.g. WordPress options or transients), and the SDK calls your functions to read and write them:
+ *
+ * AfterpayConfig::set('callback.active', true);
+ * AfterpayConfig::set('callback.getLastUpdateDate', 'my_afterpay_get_last_update_date'); // Returns 'Y-m-d H:i:s'
+ * AfterpayConfig::set('callback.setLastUpdateDate', 'my_afterpay_set_last_update_date');
+ * AfterpayConfig::set('callback.getOrderMinimum', 'my_afterpay_get_order_minimum');
+ * AfterpayConfig::set('callback.setOrderMinimum', 'my_afterpay_set_order_minimum');
+ * AfterpayConfig::set('callback.getOrderMaximum', 'my_afterpay_get_order_maximum');
+ * AfterpayConfig::set('callback.setOrderMaximum', 'my_afterpay_set_order_maximum');
+ * AfterpayConfig::set('callback.getCurrency', 'my_afterpay_get_currency');
+ *
+ * DEPRECATED since 1.8.1, to be removed in 2.0: MySQL persistent storage.
+ *
  * For example, if MySQL access details are configured in
  * ./vendor/afterpay-global/afterpay-sdk-php/.env.php
  * like this:

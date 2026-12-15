@@ -125,7 +125,11 @@ class ConsumerSimulator
         $responseObj->responseHttpStatusCode = curl_getinfo($this->ch, CURLINFO_RESPONSE_CODE);
         $responseObj->responseContentType = curl_getinfo($this->ch, CURLINFO_CONTENT_TYPE);
 
-        curl_close($this->ch);
+        # curl_close() is a no-op since PHP 8.0 and deprecated as of PHP 8.5;
+        # releasing the last reference below frees the \CurlHandle instead.
+        if (PHP_VERSION_ID < 80000) {
+            curl_close($this->ch);
+        }
 
         $this->ch = null;
     }

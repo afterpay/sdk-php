@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Shared PHPUnit configuration, picked up automatically by the `composer test*` scripts.
+
+    Deprecations, notices and warnings fail the build so that issues like functions deprecated
+    in newer PHP versions (e.g. curl_close() in PHP 8.5) are caught in CI before they become
+    errors. PHPUnit 9.5.10+ otherwise ignores deprecations by default; older PHPUnit versions
+    (used on PHP < 7.3) already convert them and ignore the unknown attribute.
+-->
+<phpunit
+    cacheResult="false"
+    convertDeprecationsToExceptions="true"
+    convertErrorsToExceptions="true"
+    convertNoticesToExceptions="true"
+    convertWarningsToExceptions="true"
+>
+    <php>
+        <ini name="error_reporting" value="-1"/>
+    </php>
+</phpunit>

@@ -37,13 +37,17 @@ $afterpay_sdk_env_config = [
     'secretKey' => 'MY_SECRET_KEY',
     'countryCode' => 'US',
     'apiEnvironment' => 'sandbox', // must be 'sandbox' or 'production'
-    'db.api' => 'mysqli', // must be 'mysqli'
-    'db.host' => '127.0.0.1',
-    'db.port' => '3306',
-    'db.database' => 'MY_DATABASE',
-    'db.tablePrefix' => 'afterpay_',
-    'db.user' => 'MY_MYSQL_USER',
-    'db.pass' => 'MY_MYSQL_PASS',
+    /**
+     * Deprecated since 1.8.1, to be removed in 2.0: MySQL persistent storage.
+     * Use the 'callback.*' settings instead. See sample/HTTPRequestGetConfigurationWithPersistence.php.
+     */
+    // 'db.api' => 'mysqli', // must be 'mysqli'
+    // 'db.host' => '127.0.0.1',
+    // 'db.port' => '3306',
+    // 'db.database' => 'MY_DATABASE',
+    // 'db.tablePrefix' => 'afterpay_',
+    // 'db.user' => 'MY_MYSQL_USER',
+    // 'db.pass' => 'MY_MYSQL_PASS',
     'test.consumerEmail' => 'MY_SANDBOX_CONSUMER_EMAIL',
     'test.consumerPassword' => 'MY_SANDBOX_CONSUMER_PASSWORD',
 ];

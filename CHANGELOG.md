@@ -1,5 +1,18 @@
 # Changelog
 
+## Version 1.8.1
+
+_Unreleased_
+
+- Added support for PHP 8.3, 8.4 and 8.5, and prepared for PHP 9:
+    - Stopped calling `curl_close()` on PHP 8.0+, where it has no effect. PHP 8.5 deprecates it, so every API request raised a deprecation notice.
+    - Fixed reads of undefined variables (an error in PHP 9) when a model setter is called with no arguments or several arguments, when `Request::setRequestBody()` receives an unsupported type, and when `.env.php` doesn't define `$afterpay_sdk_env_config`.
+- `PersistentStorage` now throws `Afterpay\SDK\Exception` when the MySQL connection fails on PHP 8.1+, instead of letting `mysqli_sql_exception` escape.
+- Fixed API environment validation, which accepted any value beginning with "sandbox" or ending with "production".
+- `Request::setRequestBody()` now throws `InvalidArgumentException` when an array or object body can't be JSON encoded.
+- CI now tests PHP 8.3 - 8.5 and fails on deprecations, notices and warnings.
+- Deprecated MySQL persistent storage (the `db.*` configuration) and `PersistentStorage::testConnection()`. They will be removed in 2.0; use callback persistence (the `callback.*` configuration) instead. When MySQL storage is used, the SDK raises a silenced `E_USER_DEPRECATED` notice once per process. It doesn't appear in default PHP error logs, but custom error handlers receive it.
+
 ## Version 1.8.0
 
 _Fri 19 Jan 2024_

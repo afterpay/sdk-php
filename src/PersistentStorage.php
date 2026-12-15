@@ -26,7 +26,14 @@ use Afterpay\SDK\HTTP\Request\GetConfiguration as GetConfigurationRequest;
 
 final class PersistentStorage
 {
+    const MYSQL_DEPRECATION_MESSAGE = 'MySQL persistent storage (the "db.*" configuration) is deprecated since afterpay-sdk-php 1.8.1 and will be removed in 2.0. Use callback persistence (the "callback.*" configuration) instead.';
+
     private static $instance;
+
+    /**
+     * @var bool $mysqlDeprecationTriggered
+     */
+    private static $mysqlDeprecationTriggered = false;
 
     public static function getInstance()
     {
@@ -49,6 +56,10 @@ final class PersistentStorage
         self::$instance = null;
     }
 
+    /**
+     * @deprecated since 1.8.1, to be removed in 2.0 along with MySQL persistent storage.
+     * @return bool
+     */
     public static function testConnection()
     {
         $instance = self::getInstance();
@@ -116,6 +127,8 @@ final class PersistentStorage
         }
 
         if (!empty($this->db_api)) {
+            self::triggerMysqlDeprecation();
+
             $this->db_host = Config::get('db.host');
             $this->db_port = Config::get('db.port');
             $this->db_database = Config::get('db.database');
@@ -148,8 +161,15 @@ final class PersistentStorage
                     # if we can't connect we'll throw an Exception anyway.
                     set_error_handler(function () {
                     });
-                    $this->db_connection = new \mysqli($this->db_host, $this->db_user, $this->db_pass, $this->db_database, $this->db_port);
-                    restore_error_handler();
+                    try {
+                        $this->db_connection = new \mysqli($this->db_host, $this->db_user, $this->db_pass, $this->db_database, $this->db_port);
+                    } catch (\mysqli_sql_exception $e) {
+                        # As of PHP 8.1 the default mysqli error mode is MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT,
+                        # so a failed connection throws instead of populating connect_errno.
+                        throw new Exception($e->getMessage(), $e->getCode());
+                    } finally {
+                        restore_error_handler();
+                    }
 
                     if ($this->db_connection->connect_errno) {
                         throw new Exception($this->db_connection->connect_error, $this->db_connection->connect_errno);
@@ -169,6 +189,24 @@ final class PersistentStorage
             $this->callback_setOrderMaximum = Config::get('callback.setOrderMaximum');
             $this->callback_getCurrency = Config::get('callback.getCurrency');
         }
+    }
+
+    /**
+     * Raise a silenced E_USER_DEPRECATED notice, once per process.
+     *
+     * The "@" keeps it out of default PHP error logs, so sites using MySQL storage don't get a new log line on
+     * every page view, while custom error handlers and deprecation collectors (e.g. Symfony, Monolog) still
+     * receive it. This follows the convention used by Symfony and other PHP libraries.
+     */
+    private static function triggerMysqlDeprecation()
+    {
+        if (self::$mysqlDeprecationTriggered) {
+            return;
+        }
+
+        self::$mysqlDeprecationTriggered = true;
+
+        @trigger_error(self::MYSQL_DEPRECATION_MESSAGE, E_USER_DEPRECATED);
     }
 
     public function __destruct()

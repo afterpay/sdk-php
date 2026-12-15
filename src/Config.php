@@ -58,6 +58,9 @@ final class Config
         ],
         /**
          * These are database settings.
+         *
+         * @deprecated since 1.8.1, to be removed in 2.0. MySQL persistent storage is deprecated;
+         *             use the "callback.*" settings below instead.
          */
         'db.api' => [
             'type' => 'enum',
@@ -204,6 +207,9 @@ final class Config
         $env_php_path = "{$package_installation_path}/.env.php";
 
         if (file_exists($env_php_path)) {
+            # Expected to be defined by the included file.
+            $afterpay_sdk_env_config = null;
+
             include $env_php_path;
 
             if (is_array($afterpay_sdk_env_config)) {

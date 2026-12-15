@@ -146,7 +146,7 @@ class HTTP
          */
         if (! is_string($apiEnvironment)) {
             throw new InvalidArgumentException("Expected string; " . gettype($apiEnvironment) . ' given');
-        } elseif (! preg_match('/^sandbox|production$/i', $apiEnvironment)) {
+        } elseif (! preg_match('/^(sandbox|production)$/i', $apiEnvironment)) {
             throw new InvalidArgumentException("Expected 'sandbox' or 'production'; '{$apiEnvironment}' given");
         }
 

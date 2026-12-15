@@ -334,4 +334,31 @@ class ModelTest extends TestCase
         $this->assertEquals(1, count($errors[ 'email' ]));
         $this->assertEquals("Required property missing: Afterpay\SDK\Model\Consumer::\$email", $errors[ 'email' ][ 0 ]);
     }
+
+    public function testSetterWithoutArgumentsSetsNull()
+    {
+        \Afterpay\SDK\Model::setAutomaticValidationEnabled(false);
+
+        $money = new \Afterpay\SDK\Model\Money('10.00', 'AUD');
+        $money->setCurrency();
+
+        $this->assertNull($money->getCurrency());
+        $this->assertFalse($money->isValid());
+
+        $errors = $money->getValidationErrors();
+        $this->assertArrayHasKey('currency', $errors);
+        $this->assertEquals('Expected string for Afterpay\SDK\Model\Money::$currency; NULL given', $errors[ 'currency' ][ 0 ]);
+    }
+
+    public function testSetterWithMultipleArgumentsForScalarPropertyIsInvalid()
+    {
+        \Afterpay\SDK\Model::setAutomaticValidationEnabled(false);
+
+        $money = new \Afterpay\SDK\Model\Money('10.00', 'AUD');
+        $money->setCurrency('AUD', 'NZD');
+
+        $errors = $money->getValidationErrors();
+        $this->assertArrayHasKey('currency', $errors);
+        $this->assertEquals('Expected string for Afterpay\SDK\Model\Money::$currency; array given', $errors[ 'currency' ][ 0 ]);
+    }
 }

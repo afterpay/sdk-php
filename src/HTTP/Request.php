@@ -332,8 +332,9 @@ class Request extends HTTP
     }
 
     /**
-     * @param mixed $body
+     * @param string|array|object $body_mixed
      * @return \Afterpay\SDK\HTTP\Request
+     * @throws \Afterpay\SDK\Exception\InvalidArgumentException
      */
     public function setRequestBody($body_mixed)
     {
@@ -341,6 +342,12 @@ class Request extends HTTP
             $body_string = $body_mixed;
         } elseif (is_array($body_mixed) || is_object($body_mixed)) {
             $body_string = json_encode($body_mixed);
+
+            if ($body_string === false) {
+                throw new InvalidArgumentException('Unable to JSON encode request body: ' . json_last_error_msg());
+            }
+        } else {
+            throw new InvalidArgumentException('Expected string, array or object; ' . gettype($body_mixed) . ' given');
         }
 
         $this->addHeader('Content-Type', 'application/json');
@@ -589,7 +596,13 @@ class Request extends HTTP
             ->setContentType(curl_getinfo($this->ch, CURLINFO_CONTENT_TYPE))
         ;
 
-        curl_close($this->ch);
+        # As of PHP 8.0, cURL handles are \CurlHandle objects that are freed automatically
+        # when they go out of scope, and curl_close() is a no-op. PHP 8.5 deprecates
+        # curl_close() and PHP 9 is expected to remove it, so only call it on PHP 7 and
+        # earlier, where the handle is still a resource that must be closed explicitly.
+        if (PHP_VERSION_ID < 80000) {
+            curl_close($this->ch);
+        }
 
         if ($rs === false) {
             // 7 and 28 are common timeout errno's
