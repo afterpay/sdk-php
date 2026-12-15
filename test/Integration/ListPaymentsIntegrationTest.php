@@ -22,6 +22,7 @@ require_once __DIR__ . '/../autoload.php';
 
 use PHPUnit\Framework\TestCase;
 use Afterpay\SDK\Test\ConsumerSimulator;
+use Afterpay\SDK\Test\SearchIndex;
 
 class ListPaymentsIntegrationTest extends TestCase
 {
@@ -103,28 +104,38 @@ class ListPaymentsIntegrationTest extends TestCase
         # The expectation is that the same Payment objects will be returned again.
 
         # Note: There is a delay between the order being created and indexed by the search
-        # service in a correct state. A wait time of 3 seconds is added to account for this.
+        # service in a correct state, so poll until the expected response is returned.
 
         # Note: Default order is by createdAt descending (newest first), so orders will be
         # returned in the opposite order from what they were created in. The array will
         # therefore be reversed for comparison.
 
-        sleep(3);
+        $expectedResults = array_reverse($immediatePaymentCaptureResponseBodies);
 
-        $listPaymentsRequest = new \Afterpay\SDK\HTTP\Request\ListPayments();
+        $listPaymentsRequest = SearchIndex::waitFor(
+            function () use ($tokens) {
+                $request = new \Afterpay\SDK\HTTP\Request\ListPayments();
+                $request->setTokens($tokens)->send();
+                $request->getResponse()->removeEventCreationTimestamps();
 
-        $listPaymentsRequest
-            ->setTokens($tokens)
-            ->send()
-        ;
+                return $request;
+            },
+            function ($response) use ($expectedResults) {
+                $body = $response->getParsedBody();
+
+                return $response->getHttpStatusCode() == 200
+                    && isset($body->totalResults, $body->results)
+                    && $body->totalResults == 2
+                    && $body->results == $expectedResults;
+            }
+        );
 
         $listPaymentsResponse = $listPaymentsRequest->getResponse();
-        $listPaymentsResponse->removeEventCreationTimestamps();
         $listPaymentsResponseBody = $listPaymentsResponse->getParsedBody();
 
         $this->assertEquals(200, $listPaymentsResponse->getHttpStatusCode());
         $this->assertEquals(2, $listPaymentsResponseBody->totalResults);
-        $this->assertEquals(array_reverse($immediatePaymentCaptureResponseBodies), $listPaymentsResponseBody->results);
+        $this->assertEquals($expectedResults, $listPaymentsResponseBody->results);
     }
 
     /**
@@ -213,27 +224,40 @@ class ListPaymentsIntegrationTest extends TestCase
         # will be returned.
 
         # Note: There is a delay between the order being created and indexed by the search
-        # service in a correct state. A wait time of 3 seconds is added to account for this.
-
-        sleep(3);
+        # service in a correct state, so poll until the expected response is returned.
 
         $fromCreatedDate = gmdate('c', strtotime($immediatePaymentCaptureResponseBodies[0]->created) - 1);
         $toCreatedDate = gmdate('c', strtotime($immediatePaymentCaptureResponseBodies[1]->created) + 1);
 
-        $listPaymentsRequest = new \Afterpay\SDK\HTTP\Request\ListPayments();
+        unset($immediatePaymentCaptureResponseBodies[0]->merchantPortalOrderUrl);
 
-        $listPaymentsRequest
-            ->setFromCreatedDate($fromCreatedDate)
-            ->setToCreatedDate($toCreatedDate)
-            ->setStatuses(['approved'])
-            ->send()
-        ;
+        $expectedResult = $immediatePaymentCaptureResponseBodies[0];
+
+        $listPaymentsRequest = SearchIndex::waitFor(
+            function () use ($fromCreatedDate, $toCreatedDate) {
+                $request = new \Afterpay\SDK\HTTP\Request\ListPayments();
+                $request
+                    ->setFromCreatedDate($fromCreatedDate)
+                    ->setToCreatedDate($toCreatedDate)
+                    ->setStatuses(['approved'])
+                    ->send()
+                ;
+                $request->getResponse()->removeEventCreationTimestamps();
+
+                return $request;
+            },
+            function ($response) use ($expectedResult) {
+                $body = $response->getParsedBody();
+
+                return $response->getHttpStatusCode() == 200
+                    && isset($body->totalResults, $body->results[0])
+                    && $body->totalResults == 1
+                    && $body->results[0] == $expectedResult;
+            }
+        );
 
         $listPaymentsResponse = $listPaymentsRequest->getResponse();
-        $listPaymentsResponse->removeEventCreationTimestamps();
         $listPaymentsResponseBody = $listPaymentsResponse->getParsedBody();
-
-        unset($immediatePaymentCaptureResponseBodies[0]->merchantPortalOrderUrl);
 
         $this->assertEquals(200, $listPaymentsResponse->getHttpStatusCode());
         $this->assertEquals(1, $listPaymentsResponseBody->totalResults);
