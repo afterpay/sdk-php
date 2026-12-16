@@ -2,7 +2,7 @@
 
 ## Version 1.8.1
 
-_Unreleased_
+_Wed 16 Dec 2026_
 
 - Added support for PHP 8.3, 8.4 and 8.5, and prepared for PHP 9:
     - Stopped calling `curl_close()` on PHP 8.0+, where it has no effect. PHP 8.5 deprecates it, so every API request raised a deprecation notice.
@@ -11,6 +11,7 @@ _Unreleased_
 - Fixed API environment validation, which accepted any value beginning with "sandbox" or ending with "production".
 - `Request::setRequestBody()` now throws `InvalidArgumentException` when an array or object body can't be JSON encoded.
 - CI now tests PHP 8.3 - 8.5 and fails on deprecations, notices and warnings.
+- Integration tests now poll the Sandbox search index instead of sleeping a fixed 3 seconds, fixing intermittent 404s in the cross-border trade (CBT) tests.
 - Deprecated MySQL persistent storage (the `db.*` configuration) and `PersistentStorage::testConnection()`. They will be removed in 2.0; use callback persistence (the `callback.*` configuration) instead. When MySQL storage is used, the SDK raises a silenced `E_USER_DEPRECATED` notice once per process. It doesn't appear in default PHP error logs, but custom error handlers receive it.
 
 ## Version 1.8.0
