@@ -76,6 +76,38 @@ class HTTPTest extends TestCase
         }
     }
 
+    public function testApiEnvironmentWithValidPrefixOnHttpException()
+    {
+        try {
+            \Afterpay\SDK\HTTP::setApiEnvironment('sandbox-typo');
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\Afterpay\SDK\Exception\InvalidArgumentException $e) {
+            $this->assertEquals("Expected 'sandbox' or 'production'; 'sandbox-typo' given", $e->getMessage());
+        }
+    }
+
+    public function testApiEnvironmentWithValidSuffixOnHttpException()
+    {
+        try {
+            \Afterpay\SDK\HTTP::setApiEnvironment('not-production');
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\Afterpay\SDK\Exception\InvalidArgumentException $e) {
+            $this->assertEquals("Expected 'sandbox' or 'production'; 'not-production' given", $e->getMessage());
+        }
+    }
+
+    public function testApiEnvironmentWithValidPrefixOnMerchantAccountException()
+    {
+        $merchant = new \Afterpay\SDK\MerchantAccount();
+
+        try {
+            $merchant->setApiEnvironment('sandbox2');
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\Afterpay\SDK\Exception\InvalidArgumentException $e) {
+            $this->assertEquals("Expected 'sandbox' or 'production'; 'sandbox2' given", $e->getMessage());
+        }
+    }
+
     public function testApiEnvironmentInheritance()
     {
         \Afterpay\SDK\HTTP::setApiEnvironment('Production');

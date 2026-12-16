@@ -22,6 +22,7 @@ require_once __DIR__ . '/../autoload.php';
 
 use PHPUnit\Framework\TestCase;
 use Afterpay\SDK\Test\ConsumerSimulator;
+use Afterpay\SDK\Test\SearchIndex;
 
 class GetPaymentByTokenIntegrationTest extends TestCase
 {
@@ -88,21 +89,25 @@ class GetPaymentByTokenIntegrationTest extends TestCase
         # response.
 
         # Note: There is a delay between the order being created and indexed by the search
-        # service in a correct state. A wait time of 3 seconds is added to account for this.
-
-        sleep(3);
-
-        $getPaymentByTokenRequest = new \Afterpay\SDK\HTTP\Request\GetPaymentByToken();
-
-        $getPaymentByTokenRequest
-            ->setToken($checkoutToken)
-            ->send()
-        ;
-
-        $getPaymentByTokenResponse = $getPaymentByTokenRequest->getResponse();
-        $getPaymentByTokenResponse->removeEventCreationTimestamps();
+        # service in a correct state, so poll until the expected response is returned.
 
         unset($immediatePaymentCaptureResponseBody->merchantPortalOrderUrl);
+
+        $getPaymentByTokenRequest = SearchIndex::waitFor(
+            function () use ($checkoutToken) {
+                $request = new \Afterpay\SDK\HTTP\Request\GetPaymentByToken();
+                $request->setToken($checkoutToken)->send();
+                $request->getResponse()->removeEventCreationTimestamps();
+
+                return $request;
+            },
+            function ($response) use ($immediatePaymentCaptureResponseBody) {
+                return $response->getHttpStatusCode() == 200
+                    && $response->getParsedBody() == $immediatePaymentCaptureResponseBody;
+            }
+        );
+
+        $getPaymentByTokenResponse = $getPaymentByTokenRequest->getResponse();
 
         $this->assertEquals(200, $getPaymentByTokenResponse->getHttpStatusCode());
         $this->assertEquals($immediatePaymentCaptureResponseBody, $getPaymentByTokenResponse->getParsedBody());

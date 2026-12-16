@@ -22,6 +22,7 @@ require_once __DIR__ . '/../autoload.php';
 
 use PHPUnit\Framework\TestCase;
 use Afterpay\SDK\Test\ConsumerSimulator;
+use Afterpay\SDK\Test\SearchIndex;
 
 class GetPaymentByOrderIdIntegrationTest extends TestCase
 {
@@ -90,21 +91,25 @@ class GetPaymentByOrderIdIntegrationTest extends TestCase
         # response.
 
         # Note: There is a delay between the order being created and indexed by the search
-        # service in a correct state. A wait time of 3 seconds is added to account for this.
-
-        sleep(3);
-
-        $getPaymentByOrderIdRequest = new \Afterpay\SDK\HTTP\Request\GetPaymentByOrderId();
-
-        $getPaymentByOrderIdRequest
-            ->setOrderId($orderId)
-            ->send()
-        ;
-
-        $getPaymentByOrderIdResponse = $getPaymentByOrderIdRequest->getResponse();
-        $getPaymentByOrderIdResponse->removeEventCreationTimestamps();
+        # service in a correct state, so poll until the expected response is returned.
 
         unset($immediatePaymentCaptureResponseBody->merchantPortalOrderUrl);
+
+        $getPaymentByOrderIdRequest = SearchIndex::waitFor(
+            function () use ($orderId) {
+                $request = new \Afterpay\SDK\HTTP\Request\GetPaymentByOrderId();
+                $request->setOrderId($orderId)->send();
+                $request->getResponse()->removeEventCreationTimestamps();
+
+                return $request;
+            },
+            function ($response) use ($immediatePaymentCaptureResponseBody) {
+                return $response->getHttpStatusCode() == 200
+                    && $response->getParsedBody() == $immediatePaymentCaptureResponseBody;
+            }
+        );
+
+        $getPaymentByOrderIdResponse = $getPaymentByOrderIdRequest->getResponse();
 
         $this->assertEquals(200, $getPaymentByOrderIdResponse->getHttpStatusCode());
         $this->assertEquals($immediatePaymentCaptureResponseBody, $getPaymentByOrderIdResponse->getParsedBody());
